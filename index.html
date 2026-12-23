@@ -540,9 +540,7 @@
     }
 
     async function gunzipBase64(b64) {
-      const cleanB64 = String(b64 || "").replace(/^#[^
-]*
-?/gm, "").replace(/\s+/g, "");
+      const cleanB64 = String(b64 || "").split(String.fromCharCode(10)).filter(l => l.trim() && !l.trim().startsWith("#")).map(l => l.trim()).join("");
       const bin = atob(cleanB64);
       const u8 = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
