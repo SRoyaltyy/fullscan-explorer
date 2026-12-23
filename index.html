@@ -449,8 +449,15 @@
     }
 
     async function gunzipBase64(b64) {
-      const clean = String(b64 || "").replace(/\s+/g, "");
-      const bin = atob(clean), u8 = new Uint8Array(bin.length);
+      const LF = String.fromCharCode(10), CR = String.fromCharCode(13);
+      const lines = String(b64 || "").split(LF), kept = [];
+      for (let i = 0; i < lines.length; i++) {
+        const ln = lines[i].trim();
+        if (ln.length > 0 && ln.charCodeAt(0) !== 35) {
+          kept.push(ln.split(CR).join("").split(" ").join(""));
+        }
+      }
+      const bin = atob(kept.join("")), u8 = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
       return gunzipArrayBuffer(u8);
     }
